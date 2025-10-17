@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Record Management System 2023</title>
+  <style>
+    :root {
+      --bg: #fff0f6;             /* Light pink background */
+      --card: #ffffff;           /* White cards */
+      --accent: #b250d1;         /* Main purple color */
+      --muted: #6b6b6b;          /* Soft gray text */
+      --accent-2: #ff73b3;       /* Pink accent */
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Poppins", "Segoe UI", sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: #222;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(180, 80, 209, 0.15);
+      padding: 20px;
+    }
+
+    form .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #e6b8e6;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff8ff;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #9a36bf;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .search {
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid #e6b8e6;
+      background: #fff8ff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #f5d1f7;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--accent-2);
+      color: white;
+      font-weight: 600;
+    }
+
+    .btn-sm {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 0;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-edit {
+      background: #fdf2ff;
+      color: #9a36bf;
+      border: 1px solid #e6b8e6;
+    }
+
+    .btn-delete {
+      background: #ffe6f1;
+      color: #c7156c;
+      border: 1px solid #ffb6d0;
+    }
+
+    #count {
+      color: #666;
+    }
+
+    @media (max-width:800px) {
+      .grid { grid-template-columns: 1fr; }
+      header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Student Record Management System 2023</h1>
+      <div><span class="badge">Built with HTML • CSS • JS</span></div>
+    </header>
+
+    <div class="card">
+      <form id="student-form">
+        <input type="hidden" id="student-id">
+        <div class="grid">
+          <div>
+            <label for="name">Full name</label>
+            <input id="name" required placeholder="e.g. Akshita Sharma" />
+          </div>
+          <div>
+            <label for="roll">Roll number</label>
+            <input id="roll" required placeholder="e.g. 23CS101" />
+          </div>
+          <div>
+            <label for="class">Class / Section</label>
+            <input id="class" placeholder="e.g. B.Tech - 6th Sem" />
+          </div>
+          <div>
+            <label for="dob">Date of birth</label>
+            <input id="dob" type="date" />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="student@example.com" />
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" placeholder="10-digit mobile" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="save-btn" type="submit">Add student</button>
+          <button id="cancel-btn" class="ghost" type="button">Clear</button>
+          <div style="margin-left:auto; display:flex; gap:10px; flex-wrap:wrap;">
+            <input id="search" class="search" placeholder="Search by name or roll..." />
+            <button id="export-csv" type="button" class="ghost">Export CSV</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <strong>Student List</strong>
+        <small id="count"></small>
+      </div>
+      <div style="overflow:auto;margin-top:12px">
+        <table id="students-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Roll</th>
+              <th>Class</th>
+              <th>DOB</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'students2023';
+    const form = document.getElementById('student-form');
+    const idField = document.getElementById('student-id');
+    const nameField = document.getElementById('name');
+    const rollField = document.getElementById('roll');
+    const classField = document.getElementById('class');
+    const dobField = document.getElementById('dob');
+    const emailField = document.getElementById('email');
+    const phoneField = document.getElementById('phone');
+    const tableBody = document.querySelector('#students-table tbody');
+    const countEl = document.getElementById('count');
+    const saveBtn = document.getElementById('save-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const searchInput = document.getElementById('search');
+    const exportBtn = document.getElementById('export-csv');
+
+    let students = loadStudents();
+    renderTable(students);
+
+    function loadStudents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error('Error reading students from localStorage', e);
+        return [];
+      }
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    function resetForm() {
+      form.reset();
+      idField.value = '';
+      saveBtn.textContent = 'Add student';
+    }
+
+    function validate() {
+      if (!nameField.value.trim() || !rollField.value.trim()) {
+        alert('Please fill at least Name and Roll number.');
+        return false;
+      }
+      if (phoneField.value.trim() && !/^\\d{10}$/.test(phoneField.value.trim())) {
+        alert('Phone should be 10 digits.');
+        return false;
+      }
+      return true;
+    }
+
+    function renderTable(list) {
+      tableBody.innerHTML = '';
+      list.forEach((s, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${escapeHtml(s.name || '')}</td>
+          <td>${escapeHtml(s.roll || '')}</td>
+          <td>${escapeHtml(s.className || '')}</td>
+          <td>${s.dob || ''}</td>
+          <td>${escapeHtml(s.email || '')}</td>
+          <td>${escapeHtml(s.phone || '')}</td>
+          <td>
+            <button class="btn-sm btn-edit" onclick="editStudent('${s.id}')">Edit</button>
+            <button class="btn-sm btn-delete" onclick="deleteStudent('${s.id}')">Delete</button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+      countEl.textContent = `${list.length} record${list.length !== 1 ? 's' : ''}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!validate()) return;
+      const sid = idField.value;
+      const payload = {
+        id: sid || uid(),
+        name: nameField.value.trim(),
+        roll: rollField.value.trim(),
+        className: classField.value.trim(),
+        dob: dobField.value,
+        email: emailField.value.trim(),
+        phone: phoneField.value.trim()
+      };
+
+      if (sid) {
+        students = students.map(s => s.id === sid ? payload : s);
+      } else {
+        students.push(payload);
+      }
+      saveStudents();
+      renderTable(filteredStudents());
+      resetForm();
+    });
+
+    cancelBtn.addEventListener('click', resetForm);
+
+    window.editStudent = function (id) {
+      const s = students.find(x => x.id === id);
+      if (!s) return alert('Record not found');
+      idField.value = s.id;
+      nameField.value = s.name;
+      rollField.value = s.roll;
+      classField.value = s.className;
+      dobField.value = s.dob;
+      emailField.value = s.email;
+      phoneField.value = s.phone;
+      saveBtn.textContent = 'Update student';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.deleteStudent = function (id) {
+      if (!confirm('Delete this student?')) return;
+      students = students.filter(x => x.id !== id);
+      saveStudents();
+      renderTable(filteredStudents());
+    }
+
+    function filteredStudents() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      if (!q) return students;
+      return students.filter(s =>
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.roll || '').toLowerCase().includes(q)
+      );
+    }
+
+    searchInput.addEventListener('input', function () {
+      renderTable(filteredStudents());
+    });
+
+    exportBtn.addEventListener('click', function () {
+      if (!students.length) return alert('No records to export');
+      const hdr = ['Name', 'Roll', 'Class', 'DOB', 'Email', 'Phone'];
+      const rows = students.map(s => [s.name, s.roll, s.className, s.dob, s.email, s.phone]);
+      const csv = [hdr.join(','), ...rows.map(r => r.map(c => '\"' + String((c || '')).replace(/\"/g, '\"\"') + '\"').join(','))].join('\\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'students_2023.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
